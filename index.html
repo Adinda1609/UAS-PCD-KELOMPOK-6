@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Converter - Pro Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Palette Warna Pro - Deep Space */
+            --bg-dark: #0f172a;
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.6);
+            --accent: #06b6d4;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --glass: rgba(15, 23, 42, 0.6);
+            --radius: 20px;
+            --shadow-lg: 0 20px 50px -10px rgba(0,0,0,0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            padding: 30px;
+        }
+
+        /* --- 1. ANIMATED BACKGROUND (BLOBS) --- */
+        .ambient-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            overflow: hidden; pointer-events: none;
+        }
+        .blob {
+            position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.5;
+            animation: float 15s infinite ease-in-out;
+        }
+        .blob-1 { top: -10%; left: -10%; width: 500px; height: 500px; background: #4f46e5; animation-delay: 0s; }
+        .blob-2 { bottom: -10%; right: -10%; width: 600px; height: 600px; background: #0891b2; animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 40%; width: 400px; height: 400px; background: #7c3aed; animation-delay: -8s; opacity: 0.3; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(50px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 30px) scale(0.9); }
+        }
+
+        /* --- 2. ENTRANCE ANIMATIONS --- */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .container { max-width: 1440px; margin: 0 auto; position: relative; z-index: 1; }
+
+        /* Header */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 30px; padding: 20px 30px;
+            background: var(--glass); backdrop-filter: blur(20px);
+            border: 1px solid var(--border); border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .brand { display: flex; align-items: center; gap: 15px; }
+        .brand-icon {
+            width: 48px; height: 48px; 
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; color: white; box-shadow: 0 0 20px var(--primary-glow);
+        }
+        .brand-text h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; }
+        .brand-text p { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid; grid-template-columns: 380px 1fr; gap: 30px; align-items: start;
+        }
+
+        /* Panels */
+        .panel {
+            background: var(--glass); backdrop-filter: blur(20px);
+            border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 25px; display: flex; flex-direction: column; gap: 25px;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .section-title {
+            font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1.5px;
+            color: var(--text-muted); font-weight: 700; margin-bottom: 15px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+        /* --- 3. INTERACTIVE COMPONENTS --- */
+        
+        /* Upload Section */
+        .upload-section {
+            border: 2px dashed rgba(255,255,255,0.1); background: rgba(255,255,255,0.02);
+            border-radius: var(--radius); padding: 40px 20px; text-align: center;
+            cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative; overflow: hidden;
+        }
+        .upload-section:hover {
+            border-color: var(--primary); background: rgba(99, 102, 241, 0.05);
+            transform: scale(1.02); box-shadow: 0 10px 30px -10px var(--primary-glow);
+        }
+        .upload-icon { 
+            font-size: 3rem; margin-bottom: 15px; display: block;
+            background: linear-gradient(to bottom, var(--primary), var(--accent));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            transition: transform 0.3s;
+        }
+        .upload-section:hover .upload-icon { transform: translateY(-5px); }
+        .upload-text strong { color: white; display: block; margin-bottom: 5px; font-size: 1rem; }
+        .upload-text span { font-size: 0.8rem; color: var(--text-muted); }
+
+        /* Method Buttons */
+        .method-grid { display: flex; flex-direction: column; gap: 10px; }
+        .method-btn {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px 20px; border-radius: 12px;
+            background: rgba(255,255,255,0.03); border: 1px solid transparent; color: var(--text-muted);
+            cursor: pointer; transition: all 0.3s ease; font-weight: 500;
+            position: relative; overflow: hidden;
+        }
+        .method-btn:hover { background: rgba(255,255,255,0.08); color: white; padding-left: 25px; }
+        .method-btn.active {
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.15), transparent);
+            border-left: 4px solid var(--primary); color: white; font-weight: 600;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: rgba(6, 182, 212, 0.1); border-left: 3px solid var(--accent);
+            border-radius: 8px; padding: 15px; font-size: 0.85rem; color: var(--text-main);
+            line-height: 1.5; animation: fadeIn 0.5s ease; margin-top: -5px; 
+            border: 1px solid rgba(6, 182, 212, 0.2);
+        }
+        .info-title { display: block; font-weight: 700; color: var(--accent); margin-bottom: 5px; font-size: 0.9rem; text-transform: uppercase; }
+        
+        /* Parameters Panel */
+        .params-panel {
+            background: rgba(0,0,0,0.3); border-radius: 16px; padding: 20px;
+            border: 1px solid var(--border); display: none; margin-top: 20px;
+            animation: fadeIn 0.4s ease;
+        }
+        .params-panel.show { display: block; }
+        .param-label { display: block; font-size: 0.8rem; color: var(--primary); margin-bottom: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Custom Inputs */
+        .radio-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        .radio-option { flex: 1; min-width: 45%; }
+        .radio-option input { display: none; }
+        .radio-label {
+            display: flex; align-items: center; justify-content: center;
+            padding: 10px 15px; background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border); border-radius: 8px;
+            cursor: pointer; transition: 0.2s; font-size: 0.85rem; color: var(--text-muted);
+        }
+        .radio-option input:checked + .radio-label {
+            background: var(--primary); color: white; border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow); transform: translateY(-2px);
+        }
+
+        input[type="range"] {
+            width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px;
+            -webkit-appearance: none; margin-top: 15px; cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 20px; height: 20px;
+            background: var(--primary); border-radius: 50%; cursor: pointer;
+            box-shadow: 0 0 15px var(--primary-glow); border: 2px solid white; transition: 0.2s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.3); }
+
+        .kernel-input { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
+        .kernel-input input {
+            width: 60px; padding: 10px; text-align: center;
+            background: rgba(0,0,0,0.4); border: 1px solid var(--border);
+            color: white; border-radius: 8px; font-weight: bold;
+        }
+        .preset-buttons { display: flex; gap: 8px; margin-top: 15px; }
+        .preset-btn {
+            flex: 1; padding: 8px; background: transparent; border: 1px solid var(--border);
+            color: var(--text-muted); border-radius: 8px; cursor: pointer; transition: 0.2s; font-size: 0.8rem;
+        }
+        .preset-btn:hover { border-color: var(--primary); color: white; background: rgba(99, 102, 241, 0.1); }
+
+        /* --- 5. PREVIEW & SCAN EFFECT (DIPERBAIKI) --- */
+        .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; height: 500px; }
+        
+        .preview-box {
+            background: rgba(0,0,0,0.3); border-radius: var(--radius);
+            border: 1px solid var(--border); display: flex; flex-direction: column;
+            overflow: hidden; position: relative;
+        }
+        
+        .preview-header {
+            padding: 15px; text-align: center; background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid var(--border); font-size: 0.9rem; font-weight: 600;
+            letter-spacing: 0.5px; color: var(--text-muted);
+        }
+
+        .preview-content {
+            flex: 1; display: flex; align-items: center; justify-content: center;
+            padding: 20px; overflow: hidden; position: relative;
+        }
+        .preview-content img {
+            max-width: 100%; max-height: 100%; object-fit: contain;
+            border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            transition: transform 0.3s;
+            position: relative; z-index: 1; /* Di bawah scan line */
+        }
+        .preview-content img:hover { transform: scale(1.05); }
+
+        .preview-placeholder {
+            text-align: center; color: rgba(255,255,255,0.1);
+            display: flex; flex-direction: column; align-items: center; gap: 15px;
+        }
+        .preview-placeholder i { font-size: 4rem; margin-bottom: 10px; }
+
+        /* --- FIXED SCAN LINE (PENTING!) --- */
+        #scanOverlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 10; /* Di atas gambar */
+            display: none; /* Sembunyi default */
+            background: linear-gradient(to bottom, transparent 0%, rgba(99, 102, 241, 0.1) 50%, transparent 100%);
+            background-size: 100% 200%;
+        }
+
+        .scan-line {
+            position: absolute; 
+            top: -10%; 
+            left: 0; 
+            width: 100%; 
+            height: 4px;
+            background: var(--accent); 
+            box-shadow: 0 0 15px var(--accent), 0 0 30px var(--primary);
+        }
+
+        /* Class untuk memicu animasi via JS */
+        #scanOverlay.active .scan-line {
+            animation: fullScan 2s ease-in-out infinite;
+        }
+
+        @keyframes fullScan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        /* Actions */
+        .actions { margin-top: 30px; display: flex; justify-content: center; gap: 20px; }
+        .btn {
+            padding: 14px 40px; border-radius: 50px; border: none;
+            font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; cursor: pointer;
+            transition: 0.3s; font-size: 1rem; display: flex; align-items: center; gap: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white; box-shadow: 0 10px 30px -10px var(--primary-glow);
+        }
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -10px var(--primary-glow);
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: white;
+        }
+        .btn-secondary:hover { background: rgba(255,255,255,0.1); border-color: white; }
+        
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+        .btn-outline:hover { color: #ef4444; border-color: #ef4444; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); box-shadow: none; }
+
+        /* History Panel */
+        .history-panel {
+            position: fixed; top: 0; right: -400px; width: 360px; height: 100vh;
+            background: #0f172a; z-index: 1000; border-left: 1px solid var(--border);
+            box-shadow: -20px 0 50px rgba(0,0,0,0.5); transition: 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+            display: flex; flex-direction: column; padding: 30px;
+        }
+        .history-panel.open { right: 0; }
+        .history-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+        .history-list { flex: 1; overflow-y: auto; padding-right: 5px; }
+        .history-item {
+            background: rgba(255,255,255,0.03); border-radius: 12px; padding: 12px; margin-bottom: 15px; border: 1px solid transparent;
+            cursor: pointer; transition: 0.2s; display: flex; gap: 15px; align-items: center;
+        }
+        .history-item:hover { background: rgba(255,255,255,0.08); border-color: var(--primary); transform: translateX(-5px); }
+        .history-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+        .history-info { display: flex; flex-direction: column; }
+        .history-method { color: var(--primary); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 4px; }
+        .history-time { font-size: 0.75rem; color: var(--text-muted); }
+
+        .btn-history-toggle {
+            background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: white;
+            padding: 10px 20px; border-radius: 30px; cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 500;
+        }
+        .btn-history-toggle:hover { background: var(--primary); border-color: var(--primary); }
+
+        /* Loader */
+        .loading { display: none; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Toast */
+        .toast {
+            position: fixed; top: 30px; left: 50%; transform: translateX(-50%) translateY(-100px);
+            background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(10px); color: white;
+            padding: 16px 30px; border-radius: 50px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            display: flex; align-items: center; gap: 12px; z-index: 2000; opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); border: 1px solid var(--border);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast i { font-size: 1.2rem; color: var(--success); }
+        .toast.error i { color: var(--danger); }
+
+        @media (max-width: 1024px) {
+            .main-grid { grid-template-columns: 1fr; }
+            .preview-grid { grid-template-columns: 1fr; height: auto; }
+            .preview-box { height: 400px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="ambient-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+</div>
+
+<div class="container">
+    <header>
+        <div class="brand">
+            <div class="brand-icon"><i class="ri-eye-2-line"></i></div>
+            <div class="brand-text">
+                <h1>Image Converter</h1>
+                <p>Pro Edition v2.0</p>
+            </div>
+        </div>
+        
+        <button class="btn-history-toggle" onclick="toggleHistory()">
+            <i class="ri-history-line"></i> History Log
+        </button>
+    </header>
+
+    <div class="main-grid">
+        <div class="panel">
+            <div class="section-title"><i class="ri-upload-cloud-2-line"></i> Input Source</div>
+            <div class="upload-section" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                <i class="ri-image-add-line upload-icon"></i>
+                <div class="upload-text">
+                    <strong>Click or Drop Image</strong>
+                    <span>Supports JPG, PNG, TIFF</span>
+                </div>
+                <input type="file" id="fileInput" accept="image/*,.tif,.tiff" style="display:none;">
+            </div>
+
+            <div class="section-title"><i class="ri-equalizer-line"></i> Processing Method</div>
+            
+            <div class="method-grid">
+                <div class="method-btn active" onclick="selectMethod('threshold')">
+                    <span>Thresholding</span> <span>BW</span>
+                </div>
+                <div class="method-btn" onclick="selectMethod('morphology')">
+                    <span>Operasi Morfologi</span> <span>SHAPE</span>
+                </div>
+                <div class="method-btn" onclick="selectMethod('filtering')">
+                    <span>Spatial Filtering</span> <span>BLUR</span>
+                </div>
+                <div class="method-btn" onclick="selectMethod('region')">
+                    <span>Region Filling</span> <span>FILL</span>
+                </div>
+                <div class="method-btn" onclick="selectMethod('rgb')">
+                    <span>RGB Split</span> <span>COLOR</span>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <span class="info-title" id="infoTitle">Thresholding (Biner)</span>
+                <span class="info-desc" id="infoDesc">
+                    Teknik segmentasi yang mengubah citra menjadi hitam-putih (biner) berdasarkan batas intensitas cahaya untuk memisahkan objek dari latar belakang.
+                </span>
+            </div>
+
+            <div>
+                <div id="params-threshold" class="params-panel show">
+                    <span class="param-label">TIPE THRESHOLD</span>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="manual" name="threshold" value="manual" checked>
+                            <label for="manual" class="radio-label">Manual</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="otsu" name="threshold" value="otsu">
+                            <label for="otsu" class="radio-label">Auto (Otsu)</label>
+                        </div>
+                    </div>
+                    <div class="slider-container" id="thresholdSlider" style="margin-top:20px;">
+                        <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:5px;">
+                            <span>Intensitas</span>
+                            <span id="thresholdValue" style="color:var(--primary); font-weight:700;">128</span>
+                        </div>
+                        <input type="range" min="0" max="255" value="128" id="thresholdInput">
+                    </div>
+                </div>
+
+                <div id="params-morphology" class="params-panel">
+                    <span class="param-label">JENIS OPERASI</span>
+                    <div class="radio-group">
+                        <div class="radio-option"><input type="radio" name="morphology" id="dilasi" value="dilasi" checked><label for="dilasi" class="radio-label">Dilasi</label></div>
+                        <div class="radio-option"><input type="radio" name="morphology" id="erosi" value="erosi"><label for="erosi" class="radio-label">Erosi</label></div>
+                    </div>
+                    <div class="radio-group" style="margin-top: 10px;">
+                        <div class="radio-option"><input type="radio" name="morphology" id="closing" value="closing"><label for="closing" class="radio-label">Closing</label></div>
+                        <div class="radio-option"><input type="radio" name="morphology" id="opening" value="opening"><label for="opening" class="radio-label">Opening</label></div>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <span class="param-label">UKURAN KERNEL (MATRIX)</span>
+                        <div class="kernel-input">
+                            <input type="number" id="kernelWidth" value="5" min="3" step="2">
+                            <span style="color:var(--text-muted)">×</span>
+                            <input type="number" id="kernelHeight" value="5" min="3" step="2">
+                        </div>
+                        <div class="preset-buttons">
+                            <button class="preset-btn" onclick="setKernel(3)">3px</button>
+                            <button class="preset-btn" onclick="setKernel(5)">5px</button>
+                            <button class="preset-btn" onclick="setKernel(7)">7px</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="params-filtering" class="params-panel">
+                    <span class="param-label">TIPE FILTER</span>
+                    <div class="radio-group">
+                        <div class="radio-option"><input type="radio" id="mean" name="filtering" value="mean" checked><label for="mean" class="radio-label">Mean (Rata2)</label></div>
+                        <div class="radio-option"><input type="radio" id="median" name="filtering" value="median"><label for="median" class="radio-label">Median (Tengah)</label></div>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <span class="param-label">UKURAN KERNEL (GANJIL)</span>
+                        <div class="kernel-input">
+                            <input type="number" id="filterKernel" value="5" min="3" step="2" style="width:100%">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="params-region" class="params-panel">
+                    <div style="text-align: center; color: var(--text-muted); padding: 10px;">
+                        <i class="ri-paint-fill" style="font-size: 2rem; color: var(--primary); margin-bottom:10px; display:inline-block;"></i>
+                        <p style="font-size: 0.9rem;">Algoritma otomatis mengisi lubang pada objek biner.</p>
+                    </div>
+                </div>
+
+                <div id="params-rgb" class="params-panel">
+                    <span class="param-label">PILIH CHANNEL WARNA</span>
+                    <div class="radio-group" style="flex-direction: column;">
+                        <div class="radio-option"><input type="radio" id="rgb-red" name="rgb-channel" value="red"><label for="rgb-red" class="radio-label" style="border-left: 4px solid #ef4444; justify-content: flex-start;">Red Channel</label></div>
+                        <div class="radio-option"><input type="radio" id="rgb-green" name="rgb-channel" value="green"><label for="rgb-green" class="radio-label" style="border-left: 4px solid #22c55e; justify-content: flex-start;">Green Channel</label></div>
+                        <div class="radio-option"><input type="radio" id="rgb-blue" name="rgb-channel" value="blue"><label for="rgb-blue" class="radio-label" style="border-left: 4px solid #3b82f6; justify-content: flex-start;">Blue Channel</label></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="preview-grid">
+                <div class="preview-box">
+                    <div class="preview-header">GAMBAR ASLI</div>
+                    <div class="preview-content" id="originalPreview">
+                        <div class="preview-placeholder">
+                            <i class="ri-image-2-line" style="font-size:3rem; margin-bottom:10px; opacity:0.3;"></i>
+                            <span>Belum ada gambar</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="preview-box">
+                    <div class="preview-header" style="color: var(--primary);">HASIL PROSES</div>
+                    
+                    <div id="scanOverlay">
+                        <div class="scan-line"></div>
+                    </div>
+
+                    <div class="preview-content" id="convertedPreview">
+                        <div class="preview-placeholder">
+                            <i class="ri-magic-line" style="font-size:3rem; margin-bottom:10px; opacity:0.3;"></i>
+                            <span>Menunggu proses...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-outline" onclick="resetAll()">
+                    <i class="ri-restart-line"></i> Reset
+                </button>
+                <button class="btn btn-primary" id="convertBtn" onclick="convertImage()" disabled>
+                    <span>Proses Gambar</span>
+                    <div class="loading" id="convertLoading"></div>
+                </button>
+                <button class="btn btn-secondary" id="downloadBtn" onclick="downloadImage()" disabled>Save HD</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="history-panel" id="historyPanel">
+    <div class="history-header">
+        <h3 style="color:white; font-size:1.2rem;">Recent Activity</h3>
+        <span class="close-history" onclick="toggleHistory()" style="cursor:pointer; font-size:1.5rem; color:var(--text-muted);">&times;</span>
+    </div>
+    <div class="history-list" id="historyList">
+        <div style="text-align: center; color: var(--text-muted); margin-top: 50px; opacity: 0.5;">
+            <i class="ri-time-line" style="font-size: 3rem;"></i>
+            <p style="margin-top:10px;">Belum ada riwayat</p>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast">
+    <i class="ri-checkbox-circle-fill" style="color: var(--success); font-size: 1.2rem;"></i>
+    <span id="toastMessage">Sistem Siap</span>
+</div>
+
+<script>
+    let originalImage = null;
+    let convertedImage = null;
+    let currentMethod = 'threshold';
+
+    // DATA PENJELASAN
+    const methodInfo = {
+        'threshold': {
+            title: 'Thresholding (Biner)',
+            desc: 'Mengubah citra grayscale menjadi biner (hitam putih) untuk memisahkan objek dari latar belakang berdasarkan intensitas cahaya.'
+        },
+        'morphology': {
+            title: 'Operasi Morfologi',
+            desc: 'Memproses bentuk geometris objek. Dilasi mempertebal, Erosi menipiskan, Closing menutup lubang, Opening menghilangkan noise.'
+        },
+        'filtering': {
+            title: 'Filtering (Blur)',
+            desc: 'Menghaluskan citra untuk mengurangi noise. Mean Filter merata-ratakan piksel, Median Filter mengambil nilai tengah.'
+        },
+        'region': {
+            title: 'Region Filling',
+            desc: 'Menggunakan algoritma Flood Fill untuk mengisi area kosong (lubang) yang tertutup di dalam objek.'
+        },
+        'rgb': {
+            title: 'RGB Split',
+            desc: 'Memisahkan citra berwarna menjadi tiga kanal penyusun utamanya: Saluran Merah (Red), Hijau (Green), dan Biru (Blue).'
+        }
+    };
+
+    function toggleHistory() {
+        document.getElementById('historyPanel').classList.toggle('open');
+    }
+
+    function addToHistory(imageData, methodName) {
+        const list = document.getElementById('historyList');
+        if (list.innerText.includes("Belum ada riwayat")) list.innerHTML = "";
+
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const historyItem = document.createElement('div');
+        historyItem.className = 'history-item';
+        
+        historyItem.onclick = () => {
+            const preview = document.getElementById('convertedPreview');
+            preview.innerHTML = `<img src="${imageData}">`;
+            showToast("Menampilkan dari riwayat");
+        };
+
+        historyItem.innerHTML = `
+            <img src="${imageData}">
+            <div class="history-info">
+                <span class="history-method">${methodName.replace('_', ' ').toUpperCase()}</span>
+                <span class="history-time"><i class="ri-time-line"></i> ${time}</span>
+            </div>
+        `;
+        list.prepend(historyItem);
+    }
+
+    function selectMethod(method) {
+        currentMethod = method;
+        
+        document.querySelectorAll('.method-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.closest('.method-btn').classList.add('active');
+        
+        document.querySelectorAll('.params-panel').forEach(panel => panel.classList.remove('show'));
+        document.getElementById(`params-${method}`).classList.add('show');
+
+        const info = methodInfo[method];
+        if (info) {
+            const titleEl = document.getElementById('infoTitle');
+            const descEl = document.getElementById('infoDesc');
+            const box = document.querySelector('.info-box');
+            
+            box.style.opacity = '0';
+            box.style.transform = 'translateY(5px)';
+            
+            setTimeout(() => {
+                titleEl.innerText = info.title;
+                descEl.innerText = info.desc;
+                box.style.opacity = '1';
+                box.style.transform = 'translateY(0)';
+            }, 200);
+        }
+    }
+
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+
+    uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.style.borderColor = 'var(--primary)'; uploadArea.style.background = 'rgba(99, 102, 241, 0.1)'; });
+    uploadArea.addEventListener('dragleave', () => { uploadArea.style.borderColor = 'rgba(255,255,255,0.1)'; uploadArea.style.background = 'rgba(255,255,255,0.02)'; });
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.style.borderColor = 'rgba(255,255,255,0.1)';
+        uploadArea.style.background = 'rgba(255,255,255,0.02)';
+        handleFile(e.dataTransfer.files[0]);
+    });
+
+    fileInput.addEventListener('change', (e) => { handleFile(e.target.files[0]); });
+
+    function handleFile(file) {
+        if (!file) { showToast('Pilih file terlebih dahulu!', 'error'); return; }
+        const fileName = file.name.toLowerCase();
+        const isTif = fileName.endsWith('.tif') || fileName.endsWith('.tiff');
+        
+        if (!file.type.startsWith('image/') && !isTif) {
+            showToast('Format file tidak didukung!', 'error'); return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            if (isTif) {
+                const preview = document.getElementById('originalPreview');
+                preview.innerHTML = `<div class="preview-placeholder" style="color:var(--primary)"><i class="ri-file-list-3-line" style="font-size:3rem;"></i><div style="font-weight:700;">TIFF FILE</div><small style="color:white; margin-top:5px;">${file.name}</small></div>`;
+                originalImage = { isTif: true, data: e.target.result, name: file.name };
+                document.getElementById('convertBtn').disabled = false;
+                showToast('File TIFF berhasil dimuat');
+            } else {
+                const img = new Image();
+                img.onload = () => {
+                    originalImage = img;
+                    displayOriginal(img);
+                    document.getElementById('convertBtn').disabled = false;
+                    showToast('Gambar berhasil dimuat');
+                };
+                img.src = e.target.result;
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function displayOriginal(img) {
+        const preview = document.getElementById('originalPreview');
+        preview.innerHTML = '';
+        const imgElement = document.createElement('img');
+        imgElement.src = img.src;
+        preview.appendChild(imgElement);
+    }
+
+    document.getElementById('thresholdInput').addEventListener('input', (e) => {
+        document.getElementById('thresholdValue').textContent = e.target.value;
+    });
+
+    document.querySelectorAll('input[name="threshold"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            document.getElementById('thresholdSlider').style.display = e.target.value === 'manual' ? 'block' : 'none';
+        });
+    });
+
+    function setKernel(size) {
+        document.getElementById('kernelWidth').value = size;
+        document.getElementById('kernelHeight').value = size;
+        if(document.getElementById('filterKernel')) {
+            document.getElementById('filterKernel').value = size;
+        }
+    }
+
+    async function convertImage() {
+        if (!originalImage) return;
+        
+        const loading = document.getElementById('convertLoading');
+        const scanOverlay = document.getElementById('scanOverlay');
+        
+        loading.style.display = 'inline-block';
+        scanOverlay.style.display = 'block'; // Tampilkan overlay
+        setTimeout(() => scanOverlay.classList.add('active'), 10); // Mulai animasi
+        
+        document.getElementById('convertBtn').disabled = true;
+
+        try {
+            let method = '', params = {};
+            if (currentMethod === 'threshold') {
+                const thresholdType = document.querySelector('input[name="threshold"]:checked').value;
+                if (thresholdType === 'manual') {
+                    method = 'threshold_manual'; params.threshold = document.getElementById('thresholdInput').value;
+                } else { method = 'threshold_otsu'; }
+            } else if (currentMethod === 'morphology') {
+                const morphType = document.querySelector('input[name="morphology"]:checked').value;
+                method = (morphType === 'dilasi') ? 'dilate' : (morphType === 'erosi') ? 'erode' : (morphType === 'closing') ? 'closing' : 'opening';
+                params.kernel_size = document.getElementById('kernelWidth').value;
+            } else if (currentMethod === 'filtering') {
+                const filterType = document.querySelector('input[name="filtering"]:checked').value;
+                method = (filterType === 'mean') ? 'mean_filter' : 'median_filter';
+                params.kernel_size = document.getElementById('filterKernel').value;
+            } else if (currentMethod === 'region') { method = 'region_fill'; }
+            else if (currentMethod === 'rgb') {
+                method = 'rgb_split'; params.channel = document.querySelector('input[name="rgb-channel"]:checked').value;
+            }
+
+            let imageBase64;
+            if (originalImage.isTif) { imageBase64 = originalImage.data; } 
+            else {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = originalImage.width;
+                canvas.height = originalImage.height;
+                ctx.drawImage(originalImage, 0, 0);
+                imageBase64 = canvas.toDataURL('image/png');
+            }
+
+            const response = await fetch('http://localhost:5000/api/convert', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ image: imageBase64, method: method, params: params })
+            });
+
+            const data = await response.json();
+            
+            // DELAY DIKIT AGAR SCAN TERLIHAT 
+            await new Promise(r => setTimeout(r, 1500));
+
+            if (data.success) {
+                if (originalImage.isTif) {
+                    const originalPreview = document.getElementById('originalPreview');
+                    originalPreview.innerHTML = '';
+                    const origImg = document.createElement('img');
+                    origImg.src = data.original;
+                    originalPreview.appendChild(origImg);
+                }
+                const preview = document.getElementById('convertedPreview');
+                preview.innerHTML = '';
+                
+                const resultImg = document.createElement('img');
+                resultImg.src = data.result;
+                preview.appendChild(resultImg);
+                addToHistory(data.result, method);
+                
+                const tempImg = new Image();
+                tempImg.onload = () => {
+                    const tempCanvas = document.createElement('canvas');
+                    tempCanvas.width = tempImg.width; tempCanvas.height = tempImg.height;
+                    tempCanvas.getContext('2d').drawImage(tempImg, 0, 0);
+                    convertedImage = tempCanvas;
+                };
+                tempImg.src = data.result;
+                document.getElementById('downloadBtn').disabled = false;
+                showToast(`Berhasil: ${data.info.method}`);
+            } else { showToast('Error: ' + data.error, 'error'); }
+        } catch (error) {
+            console.error(error);
+            showToast('Gagal terhubung ke server', 'error');
+        } finally {
+            loading.style.display = 'none';
+            // Stop Scan
+            scanOverlay.classList.remove('active');
+            setTimeout(() => scanOverlay.style.display = 'none', 500); 
+            document.getElementById('convertBtn').disabled = false;
+        }
+    }
+
+    function downloadImage() {
+        if (!convertedImage) return;
+        const link = document.createElement('a');
+        link.download = 'processed-image.png';
+        link.href = convertedImage.toDataURL();
+        link.click();
+        showToast('Gambar berhasil diunduh');
+    }
+
+    function resetAll() {
+        originalImage = null; convertedImage = null;
+        document.getElementById('originalPreview').innerHTML = '<div class="preview-placeholder"><i class="ri-image-2-line" style="font-size:3rem; margin-bottom:10px; opacity:0.3;"></i><span>Belum ada gambar</span></div>';
+        document.getElementById('convertedPreview').innerHTML = '<div class="preview-placeholder"><i class="ri-magic-line" style="font-size:3rem; margin-bottom:10px; opacity:0.3;"></i><span>Menunggu proses...</span></div>';
+        document.getElementById('fileInput').value = '';
+        document.getElementById('convertBtn').disabled = true;
+        document.getElementById('downloadBtn').disabled = true;
+        document.getElementById('thresholdInput').value = 128;
+        document.getElementById('thresholdValue').textContent = 128;
+        
+        currentMethod = 'threshold';
+        document.querySelectorAll('.method-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelector('.method-btn').classList.add('active');
+        document.querySelectorAll('.params-panel').forEach(panel => panel.classList.remove('show'));
+        document.getElementById('params-threshold').classList.add('show');
+        
+        selectMethod('threshold');
+        
+        showToast('Sistem di-reset');
+    }
+
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastMessage').textContent = message;
+        
+        const icon = toast.querySelector('i');
+        if (type === 'error') {
+            toast.classList.add('error');
+            icon.className = 'ri-error-warning-fill';
+            icon.style.color = '#ef4444';
+        } else {
+            toast.classList.remove('error');
+            icon.className = 'ri-checkbox-circle-fill';
+            icon.style.color = '#22c55e';
+        }
+
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+</script>
+</body>
+</html>
